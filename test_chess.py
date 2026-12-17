@@ -1,0 +1,53 @@
+import unittest
+
+from chess import ChessGame
+
+
+class ChessGameTests(unittest.TestCase):
+    def test_initial_position_has_twenty_legal_moves(self):
+        game = ChessGame()
+        self.assertEqual(len(game.all_legal_moves("w")), 20)
+
+    def test_pawn_can_move_two_squares_from_start(self):
+        game = ChessGame()
+        moves = game.legal_moves(6, 4)
+        self.assertIn((4, 4), moves)
+        self.assertIn((5, 4), moves)
+
+    def test_castling_is_available_for_white(self):
+        game = ChessGame()
+        game.board[7][5] = None
+        game.board[7][6] = None
+        moves = game.legal_moves(7, 4)
+        self.assertIn((7, 6), moves)
+
+    def test_en_passant_capture_is_available(self):
+        game = ChessGame()
+        game.board[6][4] = None
+        game.board[4][4] = game.board[1][4]
+        game.board[1][4] = None
+        game.board[3][3] = None
+        game.board[3][3] = __import__("chess").Piece("w", "p")
+        game.en_passant = (2, 4)
+        game.turn = "w"
+        self.assertIn((2, 4), game.legal_moves(3, 3))
+
+    def test_checkmate_is_reported(self):
+        game = ChessGame()
+        game.board = [[None for _ in range(8)] for _ in range(8)]
+        game.board[7][7] = __import__("chess").Piece("w", "k")
+        game.board[6][5] = __import__("chess").Piece("b", "k")
+        game.board[6][6] = __import__("chess").Piece("b", "q")
+        game.turn = "w"
+        self.assertEqual(game.result(), "Checkmate - Black wins")
+
+    def test_white_pawn_attacks_diagonal_square(self):
+        game = ChessGame()
+        game.board[6][4] = None
+        game.board[5][4] = __import__("chess").Piece("w", "p")
+        self.assertTrue(game.is_square_attacked(4, 3, "w"))
+        self.assertTrue(game.is_square_attacked(4, 5, "w"))
+
+
+if __name__ == "__main__":
+    unittest.main()
