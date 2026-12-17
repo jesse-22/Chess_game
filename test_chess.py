@@ -1,6 +1,7 @@
 import unittest
 
 from chess import ChessGame
+from computer_logic import choose_random_move
 
 
 class ChessGameTests(unittest.TestCase):
@@ -47,6 +48,14 @@ class ChessGameTests(unittest.TestCase):
         game.board[5][4] = __import__("chess").Piece("w", "p")
         self.assertTrue(game.is_square_attacked(4, 3, "w"))
         self.assertTrue(game.is_square_attacked(4, 5, "w"))
+
+    def test_computer_move_selection_is_legal(self):
+        game = ChessGame()
+        move = choose_random_move(game, "b")
+        self.assertIsNotNone(move)
+        (from_row, from_col), (to_row, to_col) = move
+        game.turn = "b"
+        self.assertIn((to_row, to_col), game.legal_moves(from_row, from_col))
 
 
 if __name__ == "__main__":

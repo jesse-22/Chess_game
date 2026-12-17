@@ -19,3 +19,8 @@ source launcher and requires Python 3 with Tkinter.
 
 The chess rules and move-generation logic are in `moves.py`; `chess.py`
 contains the graphical interface and imports the game engine from that module.
+
+Run `python3 start_menu.py` to choose between playing against the computer or
+another person.
+
+Computer-opponent move selection is implemented in `computer_logic.py`.
