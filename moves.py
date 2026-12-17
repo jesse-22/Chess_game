@@ -1,4 +1,3 @@
-import copy
 from dataclasses import dataclass
 from typing import Optional
 
@@ -49,68 +48,16 @@ class ChessGame:
         return f"{FILES[col]}{8 - row}"
 
     def find_king(self, color: str) -> tuple[int, int]:
-        for row in range(8):
-            for col in range(8):
-                piece = self.board[row][col]
-                if piece and piece.color == color and piece.kind == "k":
-                    return row, col
-        raise ValueError(f"No {color} king on the board")
+        from rules import find_king
+        return find_king(self, color)
 
     def is_square_attacked(self, row: int, col: int, by_color: str) -> bool:
-        pawn_row_delta = -1 if by_color == "w" else 1
-        for dc in (-1, 1):
-            source_row = row - pawn_row_delta
-            source_col = col - dc
-            if self.in_bounds(source_row, source_col):
-                piece = self.board[source_row][source_col]
-                if piece and piece.color == by_color and piece.kind == "p":
-                    return True
-
-        for dr, dc in ((-2, -1), (-2, 1), (-1, -2), (-1, 2),
-                        (1, -2), (1, 2), (2, -1), (2, 1)):
-            r, c = row + dr, col + dc
-            if self.in_bounds(r, c):
-                piece = self.board[r][c]
-                if piece and piece.color == by_color and piece.kind == "n":
-                    return True
-
-        for dr, dc in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
-            r, c = row + dr, col + dc
-            while self.in_bounds(r, c):
-                piece = self.board[r][c]
-                if piece:
-                    if piece.color == by_color and piece.kind in ("b", "q"):
-                        return True
-                    break
-                r += dr
-                c += dc
-
-        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            r, c = row + dr, col + dc
-            while self.in_bounds(r, c):
-                piece = self.board[r][c]
-                if piece:
-                    if piece.color == by_color and piece.kind in ("r", "q"):
-                        return True
-                    break
-                r += dr
-                c += dc
-
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                if dr == 0 and dc == 0:
-                    continue
-                r, c = row + dr, col + dc
-                if self.in_bounds(r, c):
-                    piece = self.board[r][c]
-                    if piece and piece.color == by_color and piece.kind == "k":
-                        return True
-        return False
+        from rules import is_square_attacked
+        return is_square_attacked(self, row, col, by_color)
 
     def is_in_check(self, color: str) -> bool:
-        row, col = self.find_king(color)
-        enemy = "b" if color == "w" else "w"
-        return self.is_square_attacked(row, col, enemy)
+        from rules import is_in_check
+        return is_in_check(self, color)
 
     def pseudo_legal_moves(self, row: int, col: int) -> list[tuple[int, int]]:
         piece = self.board[row][col]
@@ -180,17 +127,14 @@ class ChessGame:
                         if target is None or target.color != piece.color:
                             moves.append((r, c))
 
-            enemy = "b" if piece.color == "w" else "w"
             home_row = 7 if piece.color == "w" else 0
-            if row == home_row and col == 4 and not self.is_square_attacked(row, col, enemy):
+            if row == home_row and col == 4:
                 rights = self.castling_rights[piece.color]
                 king_rook = self.board[home_row][7]
                 if (rights["K"] and king_rook and king_rook.kind == "r"
                         and king_rook.color == piece.color
                         and self.board[home_row][5] is None
-                        and self.board[home_row][6] is None
-                        and not self.is_square_attacked(home_row, 5, enemy)
-                        and not self.is_square_attacked(home_row, 6, enemy)):
+                        and self.board[home_row][6] is None):
                     moves.append((home_row, 6))
 
                 queen_rook = self.board[home_row][0]
@@ -198,39 +142,18 @@ class ChessGame:
                         and queen_rook.color == piece.color
                         and self.board[home_row][1] is None
                         and self.board[home_row][2] is None
-                        and self.board[home_row][3] is None
-                        and not self.is_square_attacked(home_row, 3, enemy)
-                        and not self.is_square_attacked(home_row, 2, enemy)):
+                        and self.board[home_row][3] is None):
                     moves.append((home_row, 2))
 
         return moves
 
     def legal_moves(self, row: int, col: int) -> list[tuple[int, int]]:
-        piece = self.board[row][col]
-        if not piece or piece.color != self.turn:
-            return []
-
-        legal = []
-        for destination in self.pseudo_legal_moves(row, col):
-            candidate = copy.deepcopy(self)
-            candidate.make_move(row, col, destination[0], destination[1], "q")
-            if not candidate.is_in_check(piece.color):
-                legal.append(destination)
-        return legal
+        from rules import legal_moves
+        return legal_moves(self, row, col)
 
     def all_legal_moves(self, color: str) -> list[tuple[tuple[int, int], tuple[int, int]]]:
-        moves = []
-        for row in range(8):
-            for col in range(8):
-                piece = self.board[row][col]
-                if piece and piece.color == color:
-                    original_turn = self.turn
-                    self.turn = color
-                    destinations = self.legal_moves(row, col)
-                    self.turn = original_turn
-                    for dest_row, dest_col in destinations:
-                        moves.append(((row, col), (dest_row, dest_col)))
-        return moves
+        from rules import all_legal_moves
+        return all_legal_moves(self, color)
 
     def make_move(self, from_row: int, from_col: int, to_row: int, to_col: int,
                   promotion: str = "q") -> str:
@@ -297,11 +220,5 @@ class ChessGame:
         return move_name
 
     def result(self) -> Optional[str]:
-        if not self.all_legal_moves(self.turn):
-            if self.is_in_check(self.turn):
-                winner = "White" if self.turn == "b" else "Black"
-                return f"Checkmate - {winner} wins"
-            return "Stalemate"
-        if self.is_in_check(self.turn):
-            return "Check"
-        return None
+        from rules import game_result
+        return game_result(self)

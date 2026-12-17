@@ -17,8 +17,9 @@ python3 -m PyInstaller --windowed --name "Python Chess" chess.py
 The `.app` bundle is created in `dist/`. `Chess.command` is an alternative
 source launcher and requires Python 3 with Tkinter.
 
-The chess rules and move-generation logic are in `moves.py`; `chess.py`
-contains the graphical interface and imports the game engine from that module.
+Piece move generation and move execution are in `moves.py`; game-state rules,
+including check, legal moves, checkmate, and stalemate, are in `rules.py`.
+`chess.py` contains the graphical interface.
 
 Run `python3 start_menu.py` to choose between playing against the computer or
 another person.

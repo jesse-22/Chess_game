@@ -1,6 +1,6 @@
 import unittest
 
-from chess import ChessGame
+from chess import ChessGame, Piece
 from computer_logic import choose_random_move
 
 
@@ -22,13 +22,23 @@ class ChessGameTests(unittest.TestCase):
         moves = game.legal_moves(7, 4)
         self.assertIn((7, 6), moves)
 
+    def test_castling_cannot_cross_attacked_square(self):
+        game = ChessGame()
+        game.board[7][5] = None
+        game.board[7][6] = None
+        game.board[1][5] = None
+        game.board[6][5] = None
+        game.board[0][5] = Piece("b", "r")
+        self.assertIn((7, 6), game.pseudo_legal_moves(7, 4))
+        self.assertNotIn((7, 6), game.legal_moves(7, 4))
+
     def test_en_passant_capture_is_available(self):
         game = ChessGame()
         game.board[6][4] = None
         game.board[4][4] = game.board[1][4]
         game.board[1][4] = None
         game.board[3][3] = None
-        game.board[3][3] = __import__("chess").Piece("w", "p")
+        game.board[3][3] = Piece("w", "p")
         game.en_passant = (2, 4)
         game.turn = "w"
         self.assertIn((2, 4), game.legal_moves(3, 3))
@@ -36,16 +46,16 @@ class ChessGameTests(unittest.TestCase):
     def test_checkmate_is_reported(self):
         game = ChessGame()
         game.board = [[None for _ in range(8)] for _ in range(8)]
-        game.board[7][7] = __import__("chess").Piece("w", "k")
-        game.board[6][5] = __import__("chess").Piece("b", "k")
-        game.board[6][6] = __import__("chess").Piece("b", "q")
+        game.board[7][7] = Piece("w", "k")
+        game.board[6][5] = Piece("b", "k")
+        game.board[6][6] = Piece("b", "q")
         game.turn = "w"
         self.assertEqual(game.result(), "Checkmate - Black wins")
 
     def test_white_pawn_attacks_diagonal_square(self):
         game = ChessGame()
         game.board[6][4] = None
-        game.board[5][4] = __import__("chess").Piece("w", "p")
+        game.board[5][4] = Piece("w", "p")
         self.assertTrue(game.is_square_attacked(4, 3, "w"))
         self.assertTrue(game.is_square_attacked(4, 5, "w"))
 
