@@ -1,6 +1,7 @@
 import tkinter as tk
 from typing import Optional
 
+from computer_logic import make_computer_move
 from moves import ChessGame, Piece, PROMOTION_PIECES
 
 
@@ -15,9 +16,10 @@ PIECE_SYMBOLS = {
 
 
 class ChessApp:
-    def __init__(self, root: tk.Tk) -> None:
+    def __init__(self, root: tk.Tk, mode: str = "two_player") -> None:
         self.root = root
         self.root.title("Python Chess")
+        self.mode = mode if mode in ("computer", "two_player") else "two_player"
         self.game = ChessGame()
         self.selected: Optional[tuple[int, int]] = None
         self.legal_destinations: set[tuple[int, int]] = set()
@@ -46,7 +48,7 @@ class ChessApp:
         controls = tk.Frame(root)
         controls.pack(pady=(0, 10))
         tk.Button(controls, text="New Game", command=self.new_game).pack(side="left", padx=5)
-        tk.Button(controls, text="Quit", command=root.quit).pack(side="left", padx=5)
+        tk.Button(controls, text="Quit", command=self.return_to_menu).pack(side="left", padx=5)
 
         self.root.bind("<Escape>", lambda event: self.clear_selection())
         self.draw_board()
@@ -60,6 +62,12 @@ class ChessApp:
         self.game.reset()
         self.clear_selection()
         self.update_status()
+
+    def return_to_menu(self) -> None:
+        self.root.destroy()
+
+        from start_menu import show_start_menu
+        show_start_menu()
 
     def on_square(self, row: int, col: int) -> None:
         result = self.game.result()
@@ -77,6 +85,8 @@ class ChessApp:
                 self.game.make_move(from_row, from_col, row, col, promotion)
                 self.clear_selection()
                 self.update_status()
+                if self.mode == "computer" and self.game.turn == "b":
+                    self.root.after(300, self.make_computer_move)
                 return
 
         if piece and piece.color == self.game.turn:
@@ -130,8 +140,18 @@ class ChessApp:
         if result:
             self.status.config(text=result)
         else:
-            name = "White" if self.game.turn == "w" else "Black"
-            self.status.config(text=f"{name} to move")
+            if self.mode == "computer":
+                name = "Your turn" if self.game.turn == "w" else "Computer to move"
+            else:
+                name = "White to move" if self.game.turn == "w" else "Black to move"
+            self.status.config(text=name)
+
+    def make_computer_move(self) -> None:
+        if self.mode != "computer" or self.game.turn != "b":
+            return
+        if make_computer_move(self.game):
+            self.draw_board()
+        self.update_status()
 
 
 def main() -> None:
