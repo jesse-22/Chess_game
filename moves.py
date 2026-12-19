@@ -4,6 +4,15 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from pieces import (
+    bishop_moves,
+    king_moves,
+    knight_moves,
+    pawn_moves,
+    queen_moves,
+    rook_moves,
+)
+
 
 FILES = "abcdefgh"
 PROMOTION_PIECES = ("q", "r", "b", "n")
@@ -68,151 +77,36 @@ class ChessGame:
             return []
 
         if piece.kind == "p":
-            return self.pawn_moves(row, col)
+            return pawn_moves(self, row, col)
         if piece.kind == "n":
-            return self.knight_moves(row, col)
+            return knight_moves(self, row, col)
         if piece.kind == "b":
-            return self.bishop_moves(row, col)
+            return bishop_moves(self, row, col)
         if piece.kind == "r":
-            return self.rook_moves(row, col)
+            return rook_moves(self, row, col)
         if piece.kind == "q":
-            return self.queen_moves(row, col)
+            return queen_moves(self, row, col)
         if piece.kind == "k":
-            return self.king_moves(row, col)
+            return king_moves(self, row, col)
         return []
 
     def pawn_moves(self, row: int, col: int) -> list[tuple[int, int]]:
-        piece = self.board[row][col]
-        if piece is None:
-            return []
-
-        moves: list[tuple[int, int]] = []
-        direction = -1 if piece.color == "w" else 1
-        start_row = 6 if piece.color == "w" else 1
-        next_row = row + direction
-
-        if self.in_bounds(next_row, col) and self.board[next_row][col] is None:
-            moves.append((next_row, col))
-            next_two = row + 2 * direction
-            if (row == start_row
-                    and self.in_bounds(next_two, col)
-                    and self.board[next_two][col] is None):
-                moves.append((next_two, col))
-
-        for dc in (-1, 1):
-            r, c = row + direction, col + dc
-            if not self.in_bounds(r, c):
-                continue
-            target = self.board[r][c]
-            if target and target.color != piece.color:
-                moves.append((r, c))
-            elif (r, c) == self.en_passant:
-                moves.append((r, c))
-        return moves
+        return pawn_moves(self, row, col)
 
     def knight_moves(self, row: int, col: int) -> list[tuple[int, int]]:
-        piece = self.board[row][col]
-        if piece is None:
-            return []
-
-        moves: list[tuple[int, int]] = []
-        offsets = (
-            (-2, -1), (-2, 1), (-1, -2), (-1, 2),
-            (1, -2), (1, 2), (2, -1), (2, 1),
-        )
-        for dr, dc in offsets:
-            r, c = row + dr, col + dc
-            if not self.in_bounds(r, c):
-                continue
-            target = self.board[r][c]
-            if target is None or target.color != piece.color:
-                moves.append((r, c))
-        return moves
+        return knight_moves(self, row, col)
 
     def bishop_moves(self, row: int, col: int) -> list[tuple[int, int]]:
-        return self.sliding_moves(
-            row,
-            col,
-            ((-1, -1), (-1, 1), (1, -1), (1, 1)),
-        )
+        return bishop_moves(self, row, col)
 
     def rook_moves(self, row: int, col: int) -> list[tuple[int, int]]:
-        return self.sliding_moves(
-            row,
-            col,
-            ((-1, 0), (1, 0), (0, -1), (0, 1)),
-        )
+        return rook_moves(self, row, col)
 
     def queen_moves(self, row: int, col: int) -> list[tuple[int, int]]:
-        return self.sliding_moves(
-            row,
-            col,
-            (
-                (-1, -1), (-1, 1), (1, -1), (1, 1),
-                (-1, 0), (1, 0), (0, -1), (0, 1),
-            ),
-        )
-
-    def sliding_moves(
-        self,
-        row: int,
-        col: int,
-        directions: tuple[tuple[int, int], ...],
-    ) -> list[tuple[int, int]]:
-        piece = self.board[row][col]
-        if piece is None:
-            return []
-
-        moves: list[tuple[int, int]] = []
-        for dr, dc in directions:
-            r, c = row + dr, col + dc
-            while self.in_bounds(r, c):
-                target = self.board[r][c]
-                if target is None:
-                    moves.append((r, c))
-                else:
-                    if target.color != piece.color:
-                        moves.append((r, c))
-                    break
-                r += dr
-                c += dc
-        return moves
+        return queen_moves(self, row, col)
 
     def king_moves(self, row: int, col: int) -> list[tuple[int, int]]:
-        piece = self.board[row][col]
-        if piece is None:
-            return []
-
-        moves: list[tuple[int, int]] = []
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                if dr == 0 and dc == 0:
-                    continue
-                r, c = row + dr, col + dc
-                if not self.in_bounds(r, c):
-                    continue
-                target = self.board[r][c]
-                if target is None or target.color != piece.color:
-                    moves.append((r, c))
-
-        home_row = 7 if piece.color == "w" else 0
-        if row == home_row and col == 4:
-            rights = self.castling_rights[piece.color]
-            king_rook = self.board[home_row][7]
-            if (rights["K"] and king_rook and king_rook.kind == "r"
-                    and king_rook.color == piece.color
-                    and self.board[home_row][5] is None
-                    and self.board[home_row][6] is None):
-                moves.append((home_row, 6))
-
-            queen_rook = self.board[home_row][0]
-            if (rights["Q"] and queen_rook and queen_rook.kind == "r"
-                    and queen_rook.color == piece.color
-                    and self.board[home_row][1] is None
-                    and self.board[home_row][2] is None
-                    and self.board[home_row][3] is None):
-                moves.append((home_row, 2))
-        return moves
+        return king_moves(self, row, col)
 
     def legal_moves(self, row: int, col: int) -> list[tuple[int, int]]:
         from rules import legal_moves
