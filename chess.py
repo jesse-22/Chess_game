@@ -1,18 +1,13 @@
+# A simple chess application using Tkinter for the GUI.
+# Supports two-player and computer modes.
+# Uses Unicode chess symbols for piece representation.
+# Handles user interactions, game state, and rendering the chessboard.
 import tkinter as tk
 from typing import Optional
 
+from board import ChessBoard, PIECE_SYMBOLS
 from computer_logic import make_computer_move
 from moves import ChessGame, Piece, PROMOTION_PIECES
-
-
-PIECE_SYMBOLS = {
-    ("w", "k"): "\u2654", ("w", "q"): "\u2655",
-    ("w", "r"): "\u2656", ("w", "b"): "\u2657",
-    ("w", "n"): "\u2658", ("w", "p"): "\u2659",
-    ("b", "k"): "\u265a", ("b", "q"): "\u265b",
-    ("b", "r"): "\u265c", ("b", "b"): "\u265d",
-    ("b", "n"): "\u265e", ("b", "p"): "\u265f",
-}
 
 
 class ChessApp:
@@ -27,23 +22,8 @@ class ChessApp:
         self.status = tk.Label(root, text="", font=("Helvetica", 14), height=2)
         self.status.pack(fill="x")
 
-        board_frame = tk.Frame(root)
-        board_frame.pack(padx=10, pady=10)
-        self.buttons: list[list[tk.Button]] = []
-        for row in range(8):
-            button_row = []
-            for col in range(8):
-                button = tk.Button(
-                    board_frame,
-                    width=4,
-                    height=2,
-                    font=("Arial Unicode MS", 28),
-                    relief="flat",
-                    command=lambda r=row, c=col: self.on_square(r, c),
-                )
-                button.grid(row=row, column=col)
-                button_row.append(button)
-            self.buttons.append(button_row)
+        self.board_widget = ChessBoard(root, self.on_square)
+        self.buttons = self.board_widget.buttons
 
         controls = tk.Frame(root)
         controls.pack(pady=(0, 10))
@@ -119,21 +99,11 @@ class ChessApp:
         return choice["kind"]
 
     def draw_board(self) -> None:
-        for row in range(8):
-            for col in range(8):
-                base = "#f0d9b5" if (row + col) % 2 == 0 else "#b58863"
-                if self.selected == (row, col):
-                    base = "#7fb3d5"
-                elif (row, col) in self.legal_destinations:
-                    base = "#90c890"
-
-                piece = self.game.board[row][col]
-                text = PIECE_SYMBOLS[(piece.color, piece.kind)] if piece else ""
-                self.buttons[row][col].config(
-                    text=text,
-                    bg=base,
-                    activebackground=base,
-                )
+        self.board_widget.draw(
+            self.game.board,
+            selected=self.selected,
+            legal_destinations=self.legal_destinations,
+        )
 
     def update_status(self) -> None:
         result = self.game.result()

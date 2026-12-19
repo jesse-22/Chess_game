@@ -19,7 +19,8 @@ source launcher and requires Python 3 with Tkinter.
 
 Piece move generation and move execution are in `moves.py`; game-state rules,
 including check, legal moves, checkmate, and stalemate, are in `rules.py`.
-`chess.py` contains the graphical interface.
+`chess.py` contains the graphical application and interaction handling.
+`board.py` contains the Tkinter chess-board rendering.
 
 Individual piece movement functions are in `pieces.py`; `moves.py` dispatches
 each piece to the appropriate function.
