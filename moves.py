@@ -1,3 +1,7 @@
+# This module contains the core data structures 
+# And move generation logic for a chess game.
+
+
 from dataclasses import dataclass
 from typing import Optional
 
