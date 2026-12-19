@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from chess import ChessApp
+from guide import show_guide
 
 
 def start_game(mode: str) -> None:
@@ -42,6 +43,12 @@ def show_start_menu() -> None:
         text="Play vs Another Person",
         width=18,
         command=lambda: start_game("two_player"),
+    ).pack(pady=5)
+    tk.Button(
+        buttons,
+        text="How to Play Guide",
+        width=18,
+        command=lambda: show_guide(root),
     ).pack(pady=5)
     tk.Button(
         buttons,

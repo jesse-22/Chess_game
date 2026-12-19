@@ -1,4 +1,10 @@
+# A simple chessboard GUI component using Tkinter.
+# Supports drawing the board, highlighting selected squares and legal moves.
+# Uses Unicode chess symbols for piece representation.
+
+
 import tkinter as tk
+import tkinter.font as tkfont
 from typing import Callable, Iterable, Optional
 
 
@@ -11,6 +17,23 @@ PIECE_SYMBOLS = {
     ("b", "n"): "\u265e", ("b", "p"): "\u265f",
 }
 
+PIECE_FONT_CANDIDATES = (
+    "Segoe UI Symbol",
+    "Apple Symbols",
+    "DejaVu Sans",
+    "Arial Unicode MS",
+    "Noto Sans Symbols 2",
+    "Noto Sans Symbols",
+)
+
+
+def piece_font_family(parent: tk.Misc) -> str:
+    available = {family.casefold() for family in tkfont.families(parent)}
+    for family in PIECE_FONT_CANDIDATES:
+        if family.casefold() in available:
+            return family
+    return "TkDefaultFont"
+
 
 class ChessBoard:
     def __init__(
@@ -21,6 +44,7 @@ class ChessBoard:
         self.frame = tk.Frame(parent)
         self.frame.pack(padx=10, pady=10)
         self.buttons: list[list[tk.Button]] = []
+        piece_font = piece_font_family(parent)
 
         for row in range(8):
             button_row = []
@@ -29,7 +53,7 @@ class ChessBoard:
                     self.frame,
                     width=4,
                     height=2,
-                    font=("Arial Unicode MS", 28),
+                    font=(piece_font, 28),
                     relief="flat",
                     command=lambda r=row, c=col: on_square(r, c),
                 )
