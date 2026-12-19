@@ -59,6 +59,23 @@ class ChessGameTests(unittest.TestCase):
         self.assertTrue(game.is_square_attacked(4, 3, "w"))
         self.assertTrue(game.is_square_attacked(4, 5, "w"))
 
+    def test_piece_move_helpers_are_distinct(self):
+        game = ChessGame()
+        self.assertIn((4, 4), game.pawn_moves(6, 4))
+        game.board[7][6] = Piece("w", "n")
+        self.assertIn((5, 5), game.knight_moves(7, 6))
+        game.board[7][6] = Piece("w", "b")
+        game.board[6][5] = None
+        self.assertIn((6, 5), game.bishop_moves(7, 6))
+        game.board[7][7] = Piece("w", "r")
+        game.board[6][7] = None
+        self.assertIn((6, 7), game.rook_moves(7, 7))
+        game.board[7][7] = Piece("w", "q")
+        game.board[6][6] = None
+        self.assertIn((6, 6), game.queen_moves(7, 7))
+        game.board[6][4] = None
+        self.assertIn((6, 4), game.king_moves(7, 4))
+
     def test_computer_move_selection_is_legal(self):
         game = ChessGame()
         move = choose_random_move(game, "b")
