@@ -21,6 +21,9 @@ Piece move generation and move execution are in `moves.py`; game-state rules,
 including check, legal moves, checkmate, and stalemate, are in `rules.py`.
 `chess.py` contains the graphical interface.
 
+Individual piece movement functions are in `pieces.py`; `moves.py` dispatches
+each piece to the appropriate function.
+
 Run `python3 start_menu.py` to choose between playing against the computer or
 another person.
 
