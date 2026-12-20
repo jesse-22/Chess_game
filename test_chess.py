@@ -2,6 +2,7 @@ import unittest
 
 from chess import ChessGame, Piece
 from computer_logic import choose_random_move
+from tutorial import TUTORIAL_DEMOS
 
 
 class ChessGameTests(unittest.TestCase):
@@ -75,6 +76,35 @@ class ChessGameTests(unittest.TestCase):
         self.assertIn((6, 6), game.queen_moves(7, 7))
         game.board[6][4] = None
         self.assertIn((6, 4), game.king_moves(7, 4))
+
+    def test_tutorial_paths_use_pseudo_legal_piece_moves(self):
+        for demo in TUTORIAL_DEMOS:
+            with self.subTest(piece=demo.name):
+                game = ChessGame()
+                game.board = [[None for _ in range(8)] for _ in range(8)]
+                occupied = {demo.start}
+                self.assertTrue(demo.other_pieces)
+                for other_piece in demo.other_pieces:
+                    self.assertNotIn(other_piece.position, occupied)
+                    occupied.add(other_piece.position)
+                    row, col = other_piece.position
+                    game.board[row][col] = Piece(
+                        other_piece.color,
+                        other_piece.kind,
+                    )
+                game.board[demo.start[0]][demo.start[1]] = Piece("w", demo.kind)
+                position = demo.start
+
+                for destination in demo.path:
+                    self.assertIn(
+                        destination,
+                        game.pseudo_legal_moves(*position),
+                    )
+                    game.board[destination[0]][destination[1]] = (
+                        game.board[position[0]][position[1]]
+                    )
+                    game.board[position[0]][position[1]] = None
+                    position = destination
 
     def test_computer_move_selection_is_legal(self):
         game = ChessGame()

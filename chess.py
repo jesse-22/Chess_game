@@ -9,7 +9,6 @@ from window_layout import ChessWindowLayout
 
 # Main chess application using Tkinter.
 # Supports two-player and computer modes.
-
 class ChessApp(UserSelection):
     def __init__(self, root: tk.Tk, mode: str = "two_player") -> None:
         self.root = root

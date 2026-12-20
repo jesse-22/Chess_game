@@ -25,7 +25,8 @@ in `dist/`. On Windows, the launcher is `dist\Python Chess\Python Chess.exe`.
 ## How to play
 
 Choose **Play vs Computer** or **Play vs Another Person** from the start menu.
-Select **How to Play Guide** there to open the in-game rules guide.
+Select **How to Play Guide** for the rules guide or **Piece Movement Tutorial**
+to watch an animation of each piece's movement.
 White moves first. Click one of your pieces to select it; legal destination
 squares are highlighted. Click a highlighted square to move or capture. Press
 Escape to clear your selection. Use **New Game** to restart or **Quit** to
@@ -63,6 +64,7 @@ including check, legal moves, checkmate, and stalemate, are in `rules.py`.
 `user_selection.py` contains piece selection, move execution, and promotion UI.
 `window_layout.py` builds the main window's Tkinter widget layout.
 `guide.py` displays the in-game how-to-play guide.
+`tutorial.py` provides animated movement examples for each piece.
 
 Individual piece movement functions are in `pieces.py`; `moves.py` dispatches
 each piece to the appropriate function.
