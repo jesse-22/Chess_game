@@ -43,22 +43,27 @@ class ChessBoard:
     ) -> None:
         self.frame = tk.Frame(parent)
         self.frame.pack(padx=10, pady=10)
-        self.buttons: list[list[tk.Button]] = []
+        self.buttons: list[list[tk.Label]] = []
         piece_font = piece_font_family(parent)
 
         for row in range(8):
             button_row = []
             for col in range(8):
-                button = tk.Button(
+                square = tk.Label(
                     self.frame,
                     width=4,
                     height=2,
                     font=(piece_font, 28),
-                    relief="flat",
-                    command=lambda r=row, c=col: on_square(r, c),
+                    borderwidth=0,
+                    highlightthickness=0,
+                    anchor="center",
                 )
-                button.grid(row=row, column=col)
-                button_row.append(button)
+                square.bind(
+                    "<Button-1>",
+                    lambda _event, r=row, c=col: on_square(r, c),
+                )
+                square.grid(row=row, column=col)
+                button_row.append(square)
             self.buttons.append(button_row)
 
     def draw(
@@ -85,5 +90,4 @@ class ChessBoard:
                 self.buttons[row][col].config(
                     text=text,
                     bg=base,
-                    activebackground=base,
                 )
