@@ -1,3 +1,7 @@
+# Provides functions to determine legal moves, check, checkmate, and game results in chess.
+# These functions are used to enforce the rules of chess and validate moves.
+# They are essential for implementing the core game logic and ensuring fair play.
+
 from __future__ import annotations
 
 import copy
@@ -6,7 +10,7 @@ from typing import TYPE_CHECKING, Optional
 if TYPE_CHECKING:
     from moves import ChessGame
 
-
+# Finds the position of the king of the given color on the board.
 def find_king(game: ChessGame, color: str) -> tuple[int, int]:
     for row in range(8):
         for col in range(8):
@@ -15,7 +19,7 @@ def find_king(game: ChessGame, color: str) -> tuple[int, int]:
                 return row, col
     raise ValueError(f"No {color} king on the board")
 
-
+# Determines if a given square is attacked by any piece of the specified color.
 def is_square_attacked(game: ChessGame, row: int, col: int, by_color: str) -> bool:
     pawn_row_delta = -1 if by_color == "w" else 1
     for dc in (-1, 1):
@@ -68,6 +72,7 @@ def is_square_attacked(game: ChessGame, row: int, col: int, by_color: str) -> bo
     return False
 
 
+# Determines if the king of the given color is in check.
 def is_in_check(game: ChessGame, color: str) -> bool:
     row, col = find_king(game, color)
     enemy = "b" if color == "w" else "w"
@@ -97,7 +102,7 @@ def legal_moves(game: ChessGame, row: int, col: int) -> list[tuple[int, int]]:
             legal.append((dest_row, dest_col))
     return legal
 
-
+# Returns all legal moves for the given color, considering check and special moves like castling.
 def all_legal_moves(
     game: ChessGame,
     color: str,
@@ -113,7 +118,7 @@ def all_legal_moves(
                     moves.append(((row, col), (dest_row, dest_col)))
     return moves
 
-
+# Determines the result of the game, such as checkmate, stalemate, or check, for the current player.
 def game_result(game: ChessGame) -> Optional[str]:
     if not all_legal_moves(game, game.turn):
         if is_in_check(game, game.turn):

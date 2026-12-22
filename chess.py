@@ -1,7 +1,6 @@
 import tkinter as tk
 from typing import Optional
 
-from computer_logic import make_computer_move
 from moves import ChessGame, Piece
 from user_selection import UserSelection
 from window_layout import ChessWindowLayout
@@ -57,14 +56,6 @@ class ChessApp(UserSelection):
             else:
                 name = "White to move" if self.game.turn == "w" else "Black to move"
             self.status.config(text=name)
-
-    def make_computer_move(self) -> None:
-        if self.mode != "computer" or self.game.turn != "b":
-            return
-        if make_computer_move(self.game):
-            self.draw_board()
-        self.update_status()
-
 
 def main() -> None:
     root = tk.Tk()
