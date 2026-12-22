@@ -1,5 +1,7 @@
 import unittest
 
+import torch
+
 from chess import ChessGame, Piece
 from computer_logic import choose_random_move
 from computer_difficulty import (
@@ -9,6 +11,7 @@ from computer_difficulty import (
 )
 from tutorial import TUTORIAL_DEMOS
 from board import PIECE_COLORS, SOLID_PIECE_SYMBOLS
+from master_policy import MODEL_PATH, choose_learned_move, encode_game, move_policy_index
 
 
 class ChessGameTests(unittest.TestCase):
@@ -141,6 +144,20 @@ class ChessGameTests(unittest.TestCase):
             self.assertIsNotNone(move)
             (from_row, from_col), (to_row, to_col) = move
             self.assertIn((to_row, to_col), game.legal_moves(from_row, from_col))
+
+    def test_master_policy_encodes_positions_and_move_indexes(self):
+        game = ChessGame()
+        features = encode_game(game, torch.device("cpu"))
+        self.assertEqual(tuple(features.shape), (1, 18, 8, 8))
+        self.assertEqual(move_policy_index(((6, 4), (4, 4))), 12 * 64 + 28)
+
+    def test_trained_master_policy_returns_a_legal_move(self):
+        self.assertTrue(MODEL_PATH.is_file())
+        game = ChessGame()
+        game.turn = "b"
+        move = choose_learned_move(game, "b")
+        self.assertIsNotNone(move)
+        self.assertIn(move, game.all_legal_moves("b"))
 
 
 if __name__ == "__main__":

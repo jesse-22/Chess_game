@@ -98,6 +98,12 @@ def choose_master_move(
     game: ChessGame,
     color: str,
 ) -> Optional[tuple[tuple[int, int], tuple[int, int]]]:
+    from master_policy import choose_learned_move
+
+    learned_move = choose_learned_move(game, color)
+    if learned_move is not None:
+        return learned_move
+
     moves = game.all_legal_moves(color)
     if not moves:
         return None

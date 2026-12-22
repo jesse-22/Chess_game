@@ -15,8 +15,11 @@ PyInstaller creates a standalone build for the operating system where it is
 run; build separately on Windows, macOS, or Linux. From the project directory:
 
 ```sh
-python -m pip install pyinstaller
-python -m PyInstaller --windowed --name "Python Chess" start_menu.py
+python -m pip install -r requirements.txt pyinstaller
+# macOS/Linux
+python -m PyInstaller --windowed --name "Python Chess" --add-data "models/master_policy.pt:models" start_menu.py
+# Windows (use a semicolon in --add-data)
+python -m PyInstaller --windowed --name "Python Chess" --add-data "models/master_policy.pt;models" start_menu.py
 ```
 
 On macOS/Linux, use `python3` instead of `python` if needed. The build is placed
@@ -73,3 +76,23 @@ Run `python3 start_menu.py` to choose between playing against the computer or
 another person.
 
 Computer-opponent move selection is implemented in `computer_logic.py`.
+The Master level uses a PyTorch policy trained on high-rated standard PGN
+games when `models/master_policy.pt` exists; it scores only legal moves. Without
+a trained model, it falls back to the built-in two-ply evaluator.
+
+Install the chess and PyTorch dependencies, then train the model from a PGN:
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 train_master.py /path/to/Carlsen.pgn /path/to/Caruana.pgn --epochs 20
+```
+
+By default, training uses games where both players are rated at least 2500,
+reserves 10% of games for validation, and writes the best validation checkpoint
+to `models/master_policy.pt`. Training runs up to 20 epochs and stops early if
+validation loss stops improving. Add `--resume --epochs 15` to continue training
+an existing checkpoint. Multiple PGN files can be supplied; duplicate games
+are removed before splitting. Use `--min-rating`, `--epochs`, `--batch-size`,
+or `--patience` to adjust the training run.
+This is supervised move imitation, not engine-based analysis, so the trained
+policy is not guaranteed to play at grandmaster strength.
