@@ -50,7 +50,7 @@ class UserSelection:
     def run_computer_move(self) -> None:
         if self.mode != "computer" or self.game.turn != "b":
             return
-        if make_computer_move(self.game):
+        if make_computer_move(self.game, getattr(self, "difficulty", "novice")):
             self.draw_board()
         self.update_status()
         

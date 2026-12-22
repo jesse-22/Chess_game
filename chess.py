@@ -9,9 +9,16 @@ from window_layout import ChessWindowLayout
 # Main chess application using Tkinter.
 # Supports two-player and computer modes.
 class ChessApp(UserSelection):
-    def __init__(self, root: tk.Tk, mode: str = "two_player") -> None:
+    def __init__(
+        self,
+        root: tk.Tk,
+        mode: str = "two_player",
+        difficulty: str = "novice",
+    ) -> None:
         self.root = root
         self.mode = mode if mode in ("computer", "two_player") else "two_player"
+        from computer_difficulty import normalize_difficulty
+        self.difficulty = normalize_difficulty(difficulty)
         self.game = ChessGame()
         self.selected: Optional[tuple[int, int]] = None
         self.legal_destinations: set[tuple[int, int]] = set()
@@ -40,10 +47,16 @@ class ChessApp(UserSelection):
         show_start_menu()
 
     def draw_board(self) -> None:
+        highlighted_destinations = (
+            set()
+            if self.mode == "computer"
+            and self.difficulty in ("intermediate", "master")
+            else self.legal_destinations
+        )
         self.board_widget.draw(
             self.game.board,
             selected=self.selected,
-            legal_destinations=self.legal_destinations,
+            legal_destinations=highlighted_destinations,
         )
 
     def update_status(self) -> None:
