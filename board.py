@@ -8,13 +8,24 @@ import tkinter.font as tkfont
 from typing import Callable, Iterable, Optional
 
 
+SOLID_PIECE_SYMBOLS = {
+    "k": "\u265a",
+    "q": "\u265b",
+    "r": "\u265c",
+    "b": "\u265d",
+    "n": "\u265e",
+    "p": "\u265f",
+}
+
 PIECE_SYMBOLS = {
-    ("w", "k"): "\u2654", ("w", "q"): "\u2655",
-    ("w", "r"): "\u2656", ("w", "b"): "\u2657",
-    ("w", "n"): "\u2658", ("w", "p"): "\u2659",
-    ("b", "k"): "\u265a", ("b", "q"): "\u265b",
-    ("b", "r"): "\u265c", ("b", "b"): "\u265d",
-    ("b", "n"): "\u265e", ("b", "p"): "\u265f",
+    (color, kind): symbol
+    for color in ("w", "b")
+    for kind, symbol in SOLID_PIECE_SYMBOLS.items()
+}
+
+PIECE_COLORS = {
+    "w": "#ffffff",
+    "b": "#000000",
 }
 
 PIECE_FONT_CANDIDATES = (
@@ -84,10 +95,13 @@ class ChessBoard:
 
                 piece = board[row][col]
                 text = ""
+                foreground = "#000000"
                 if piece is not None:
                     text = PIECE_SYMBOLS[(piece.color, piece.kind)]
+                    foreground = PIECE_COLORS[piece.color]
 
                 self.buttons[row][col].config(
                     text=text,
                     bg=base,
+                    fg=foreground,
                 )

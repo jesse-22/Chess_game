@@ -2,10 +2,22 @@ import unittest
 
 from chess import ChessGame, Piece
 from computer_logic import choose_random_move
+from computer_difficulty import (
+    DIFFICULTY_LEVELS,
+    choose_computer_move,
+    normalize_difficulty,
+)
 from tutorial import TUTORIAL_DEMOS
+from board import PIECE_COLORS, SOLID_PIECE_SYMBOLS
 
 
 class ChessGameTests(unittest.TestCase):
+    def test_pieces_use_solid_symbols_and_player_colors(self):
+        self.assertEqual(PIECE_COLORS["w"], "#ffffff")
+        self.assertEqual(PIECE_COLORS["b"], "#000000")
+        for symbol in SOLID_PIECE_SYMBOLS.values():
+            self.assertIn(symbol, ("\u265a", "\u265b", "\u265c", "\u265d", "\u265e", "\u265f"))
+
     def test_initial_position_has_twenty_legal_moves(self):
         game = ChessGame()
         self.assertEqual(len(game.all_legal_moves("w")), 20)
@@ -113,6 +125,22 @@ class ChessGameTests(unittest.TestCase):
         (from_row, from_col), (to_row, to_col) = move
         game.turn = "b"
         self.assertIn((to_row, to_col), game.legal_moves(from_row, from_col))
+
+    def test_computer_difficulty_levels(self):
+        self.assertEqual(
+            DIFFICULTY_LEVELS,
+            ("novice", "intermediate", "master"),
+        )
+        self.assertEqual(normalize_difficulty("intermidiate"), "intermediate")
+
+    def test_computer_move_respects_difficulty(self):
+        game = ChessGame()
+        for difficulty in DIFFICULTY_LEVELS:
+            game.turn = "b"
+            move = choose_computer_move(game, "b", difficulty)
+            self.assertIsNotNone(move)
+            (from_row, from_col), (to_row, to_col) = move
+            self.assertIn((to_row, to_col), game.legal_moves(from_row, from_col))
 
 
 if __name__ == "__main__":

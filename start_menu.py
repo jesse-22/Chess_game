@@ -1,19 +1,48 @@
 import tkinter as tk
 
 from chess import ChessApp
+from computer_difficulty import DIFFICULTY_LEVELS
 from guide import show_guide
 from tutorial import show_tutorial
 
 
-def start_game(mode: str) -> None:
+def start_game(mode: str, difficulty: str = "novice") -> None:
     menu_root = getattr(start_game, "_menu_root", None)
     if menu_root is not None:
         menu_root.destroy()
 
     root = tk.Tk()
-    app = ChessApp(root, mode=mode)
+    app = ChessApp(root, mode=mode, difficulty=difficulty)
     app.update_status()
     root.mainloop()
+
+
+def choose_computer_difficulty(parent: tk.Tk) -> None:
+    dialog = tk.Toplevel(parent)
+    dialog.title("Choose Computer Difficulty")
+    dialog.transient(parent)
+    dialog.grab_set()
+
+    tk.Label(
+        dialog,
+        text="Choose a difficulty",
+        font=("Helvetica", 14),
+        pady=10,
+    ).pack(padx=20)
+
+    def choose(difficulty: str) -> None:
+        dialog.destroy()
+        start_game("computer", difficulty)
+
+    for difficulty in DIFFICULTY_LEVELS:
+        tk.Button(
+            dialog,
+            text=difficulty.title(),
+            width=18,
+            command=lambda level=difficulty: choose(level),
+        ).pack(pady=4)
+
+    dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
 
 
 def show_start_menu() -> None:
@@ -37,7 +66,7 @@ def show_start_menu() -> None:
         buttons,
         text="Play vs Computer",
         width=18,
-        command=lambda: start_game("computer"),
+        command=lambda: choose_computer_difficulty(root),
     ).pack(pady=5)
     tk.Button(
         buttons,

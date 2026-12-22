@@ -5,6 +5,7 @@ import random
 from typing import Optional
 
 from moves import ChessGame
+from computer_difficulty import choose_computer_move, normalize_difficulty
 
 # Chooses a random legal move for the given color. Returns None if no moves are available.
 def choose_random_move(
@@ -17,8 +18,8 @@ def choose_random_move(
     return random.choice(moves)
 
 # Makes the computer perform a move for the black pieces.
-def make_computer_move(game: ChessGame) -> bool:
-    move = choose_random_move(game, "b")
+def make_computer_move(game: ChessGame, difficulty: str = "novice") -> bool:
+    move = choose_computer_move(game, "b", normalize_difficulty(difficulty))
     if move is None:
         return False
 
