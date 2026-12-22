@@ -1,3 +1,7 @@
+# Provides a guide window explaining how to play chess.
+# The guide includes explanations of the objective, turns, and how each piece moves.
+# It is intended to help new players understand the basic rules and gameplay.
+
 import tkinter as tk
 
 

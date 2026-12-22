@@ -1,6 +1,11 @@
+# Handles user interactions and selections on the chessboard.
+# Supports both the user and computer 
+ # Provides the base class for managing user selections and interactions.
+
 import tkinter as tk
 from typing import Optional
 
+from computer_logic import make_computer_move
 from moves import PROMOTION_PIECES
 
 # Base class for handling user selection and interaction with the chessboard.
@@ -29,7 +34,7 @@ class UserSelection:
                 self.clear_selection()
                 self.update_status()
                 if self.mode == "computer" and self.game.turn == "b":
-                    self.root.after(300, self.make_computer_move)
+                    self.root.after(300, self.run_computer_move)
                 return
 
         if piece and piece.color == self.game.turn:
@@ -38,8 +43,17 @@ class UserSelection:
         else:
             self.clear_selection()
         self.draw_board()
+
+    # Executes the computer's move if in computer mode and it's the computer's turn.
+     # This method is called after a short delay to allow the GUI to update before the computer moves.
+     # This ensures that the user sees the move being made before the computer's move is executed.
+    def run_computer_move(self) -> None:
+        if self.mode != "computer" or self.game.turn != "b":
+            return
+        if make_computer_move(self.game):
+            self.draw_board()
+        self.update_status()
         
-    # Ask the user which piece to promote a pawn to
     def ask_promotion(self, color: str) -> str:
         dialog = tk.Toplevel(self.root)
         dialog.title("Promote pawn")
