@@ -50,7 +50,7 @@ class PolicyDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         return self.states[index], self.labels[index]
 
-
+# Encodes the current board state into a compact byte representation for the neural network input.
 def encode_board(board: chess.Board) -> bytes:
     squares = bytearray(64)
     for square, piece in board.piece_map().items():
@@ -67,7 +67,7 @@ def encode_board(board: chess.Board) -> bytes:
     en_passant = board.ep_square if board.ep_square is not None else 64
     return bytes(squares) + bytes((turn, rights, en_passant))
 
-
+# Collects games from the given PGN files, encodes the board states and moves, and splits them into training and validation datasets.
 def collect_games(
     pgn_paths: list[Path],
     min_rating: int,
@@ -187,6 +187,7 @@ def train(
 
     completed_epochs = 0
     best_validation_loss = float("inf")
+    best_validation_accuracy = 0.0
     if resume:
         if not output_path.is_file():
             raise FileNotFoundError(f"Cannot resume; model checkpoint not found: {output_path}")
@@ -222,7 +223,7 @@ def train(
         return total_loss / total_samples, correct / total_samples
 
     if resume:
-        best_validation_loss, _ = evaluate()
+        best_validation_loss, best_validation_accuracy = evaluate()
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     epochs_without_improvement = 0
@@ -256,6 +257,7 @@ def train(
 
         if validation_loss < best_validation_loss:
             best_validation_loss = validation_loss
+            best_validation_accuracy = accuracy
             epochs_without_improvement = 0
             torch.save(
                 {
@@ -269,6 +271,7 @@ def train(
                     "validation_samples": len(validation),
                     "epochs": current_epoch,
                     "validation_loss": validation_loss,
+                    "validation_accuracy": accuracy,
                 },
                 output_path,
             )
@@ -281,6 +284,10 @@ def train(
     print(
         f"Saved best checkpoint to {output_path} "
         f"(validation loss {best_validation_loss:.4f})"
+    )
+    print(
+        "Best checkpoint validation top-1 accuracy: "
+        f"{best_validation_accuracy:.2%}"
     )
 
 
