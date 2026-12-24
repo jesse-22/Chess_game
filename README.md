@@ -96,3 +96,21 @@ are removed before splitting. Use `--min-rating`, `--epochs`, `--batch-size`,
 or `--patience` to adjust the training run.
 This is supervised move imitation, not engine-based analysis, so the trained
 policy is not guaranteed to play at grandmaster strength.
+
+To automatically retrain whenever PGNs are added to `dataset/`, run:
+
+```sh
+python3 watch_train_master.py
+```
+
+The watcher creates `dataset/` if needed, searches it and its subfolders for
+PGNs, waits for each file to finish copying, and trains using all found PGNs.
+Identical PGN files are only included once. It also picks up PGNs already
+there when it starts. When a checkpoint exists, training resumes from it.
+Pass a different dataset directory as the first argument, or use `--epochs`,
+`--min-rating`, and the other `train_master.py` options to adjust training.
+
+The start menu also has a **Train from PGN Folder** button. Enter the folder
+path when prompted; the menu waits for the first training attempt, then reports
+the best checkpoint's validation accuracy. Click **Return to Main Menu** when
+you are done viewing the result.
